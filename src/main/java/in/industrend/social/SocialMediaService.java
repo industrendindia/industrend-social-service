@@ -104,7 +104,13 @@ class SocialMediaService {
   }
 
   private static byte[] decodeDataUri(String value){var comma=value.indexOf(',');if(comma<0)throw new IllegalArgumentException("Invalid generated image data");return Base64.getDecoder().decode(value.substring(comma+1));}
-  private static String expandPrompt(String prompt){var expanded=prompt.trim();if(expanded.contains("/photoshoot"))expanded+="\nCreate a premium commercial product photoshoot with studio lighting, clean composition, realistic materials and a polished catalogue-ready finish.";if(expanded.contains("/festival"))expanded+="\nUse an authentic Indian festive setting with warm lamps, flowers, rich colours and celebratory atmosphere while keeping the subject clear.";return expanded;}
+  private static String expandPrompt(String prompt){
+    var expanded=prompt.trim();
+    if(expanded.contains("/photoshoot"))expanded+="\nCreate a premium commercial product photoshoot with studio lighting, clean composition, realistic materials and a polished catalogue-ready finish.";
+    if(expanded.contains("/festival"))expanded+="\nUse an authentic Indian festive setting with warm lamps, flowers, rich colours and celebratory atmosphere while keeping the subject clear.";
+    expanded+="\nUse the uploaded reference image(s) together with the written description. Preserve the important subject, product identity, proportions, materials and culturally relevant details from the references; do not ignore or replace them. Produce a crisp, highly detailed HD image suitable for a professional Indian business catalogue. If any text, sign, label or lettering appears in the image, render it only in clear Indian English using the Latin alphabet; never use Devanagari, Arabic, Chinese, Korean or other scripts, and do not invent unreadable text. Keep the composition clean and commercially usable.";
+    return expanded;
+  }
 
   Post get(UUID id){return jdbc.sql("select social_post_id,prompt,caption,status,error_message,facebook_post_id,image_bytes is not null from industrendindia.social_media_posts where social_post_id=:id").param("id",id).query((r,n)->new Post(r.getObject(1,UUID.class),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getString(6),r.getBoolean(7))).optional().orElseThrow(()->new IllegalArgumentException("Social post was not found"));}
   byte[] image(UUID id){return jdbc.sql("select image_bytes from industrendindia.social_media_posts where social_post_id=:id and image_bytes is not null").param("id",id).query(byte[].class).optional().orElseThrow(()->new IllegalArgumentException("Generated image is not ready"));}

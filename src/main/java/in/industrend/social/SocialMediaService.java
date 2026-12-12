@@ -30,7 +30,7 @@ class SocialMediaService {
   Post create(String prompt,String caption,List<Reference> references,UUID admin){
     if((prompt==null||prompt.trim().isEmpty())&&references.isEmpty())throw new IllegalArgumentException("Add an image description or at least one reference image");
     if(prompt!=null&&!prompt.trim().isEmpty()&&(prompt.trim().length()<10||prompt.length()>2000))throw new IllegalArgumentException("Describe the image in 10 to 2,000 characters");
-    if(references.size()>14)throw new IllegalArgumentException("Use up to 14 reference images");
+    if(references.size()>4)throw new IllegalArgumentException("Use up to 4 reference images with the selected FLUX model");
     for(var reference:references){
       if(reference.bytes()==null||reference.bytes().length==0)throw new IllegalArgumentException("Each reference image must contain data");
       if(reference.bytes().length>5*1024*1024)throw new IllegalArgumentException("Each reference image must be 5 MB or smaller");
@@ -54,11 +54,11 @@ class SocialMediaService {
   void generate(UUID id,String prompt,List<Reference> references){
     try{
       var key=config.required("social.fal.api_key");
-      var model=config.get("social.fal.model","fal-ai/nano-banana-2");
-      var editModel=config.get("social.fal.edit_model","fal-ai/nano-banana-2/edit");
+      var model=config.get("social.fal.model","fal-ai/flux-2/flash");
+      var editModel=config.get("social.fal.edit_model","fal-ai/flux-2/flash/edit");
       var input=new LinkedHashMap<String,Object>();
       input.put("prompt",expandPrompt(prompt));
-      input.put("resolution",config.get("social.fal.resolution","2K"));
+      input.put("image_size",config.get("social.fal.image_size","square_hd"));
       input.put("output_format",config.get("social.fal.output_format","jpeg"));
       input.put("limit_generations",true);
       if(!references.isEmpty()) input.put("image_urls",references.stream().map(reference->"data:"+reference.contentType()+";base64,"+Base64.getEncoder().encodeToString(reference.bytes())).toList());
